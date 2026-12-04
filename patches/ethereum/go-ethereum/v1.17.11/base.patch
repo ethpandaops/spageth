@@ -1,5 +1,5 @@
 diff --git a/cmd/geth/main.go b/cmd/geth/main.go
-index 2ff731a85..81de83fbe 100644
+index 2ff731a..81de83f 100644
 --- a/cmd/geth/main.go
 +++ b/cmd/geth/main.go
 @@ -130,6 +130,11 @@ var (
@@ -15,7 +15,7 @@ index 2ff731a85..81de83fbe 100644
  		utils.VMTraceJsonConfigFlag,
  		utils.VMWitnessStatsFlag,
 diff --git a/cmd/utils/flags.go b/cmd/utils/flags.go
-index c46ddf8e6..721765a44 100644
+index c46ddf8..721765a 100644
 --- a/cmd/utils/flags.go
 +++ b/cmd/utils/flags.go
 @@ -625,6 +625,31 @@ var (
@@ -81,7 +81,7 @@ index c46ddf8e6..721765a44 100644
  	if ctx.IsSet(VMTraceFlag.Name) {
  		if name := ctx.String(VMTraceFlag.Name); name != "" {
 diff --git a/eth/backend.go b/eth/backend.go
-index a38ecdfd9..710c9dc4c 100644
+index a38ecdf..710c9dc 100644
 --- a/eth/backend.go
 +++ b/eth/backend.go
 @@ -363,7 +363,12 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
@@ -99,7 +99,7 @@ index a38ecdfd9..710c9dc4c 100644
  	eth.miner = miner.New(eth, config.Miner, eth.engine)
  	eth.miner.SetExtra(makeExtraData(config.Miner.ExtraData))
 diff --git a/eth/dropper.go b/eth/dropper.go
-index 36c970e8d..9ffbe4cfb 100644
+index 36c970e..9ffbe4c 100644
 --- a/eth/dropper.go
 +++ b/eth/dropper.go
 @@ -103,6 +103,10 @@ type dropper struct {
@@ -166,7 +166,7 @@ index 36c970e8d..9ffbe4cfb 100644
  			return
  		}
 diff --git a/eth/ethconfig/config.go b/eth/ethconfig/config.go
-index 27ea418d8..a24fc1083 100644
+index 27ea418..a24fc10 100644
 --- a/eth/ethconfig/config.go
 +++ b/eth/ethconfig/config.go
 @@ -182,6 +182,21 @@ type Config struct {
@@ -192,7 +192,7 @@ index 27ea418d8..a24fc1083 100644
  	VMTrace           string
  	VMTraceJsonConfig string
 diff --git a/eth/handler.go b/eth/handler.go
-index d43f1b969..898fd4514 100644
+index d43f1b9..898fd45 100644
 --- a/eth/handler.go
 +++ b/eth/handler.go
 @@ -183,6 +183,14 @@ type handler struct {
@@ -226,7 +226,7 @@ index d43f1b969..898fd4514 100644
  	if h.downloader.ConfigSyncMode() == ethconfig.SnapSync {
  		// A peer is useful to the active state syncer only if it offers the snap
 diff --git a/eth/handler_eth.go b/eth/handler_eth.go
-index 0197773ba..a054405aa 100644
+index 0197773..a054405 100644
 --- a/eth/handler_eth.go
 +++ b/eth/handler_eth.go
 @@ -80,6 +80,9 @@ func (h *ethHandler) Handle(peer *eth.Peer, packet eth.Packet) error {
@@ -250,7 +250,7 @@ index 0197773ba..a054405aa 100644
  			return fmt.Errorf("PooledTransactions: %v", err)
  		}
 diff --git a/eth/protocols/eth/handshake.go b/eth/protocols/eth/handshake.go
-index 359e4e36b..77bb5f437 100644
+index 359e4e3..77bb5f4 100644
 --- a/eth/protocols/eth/handshake.go
 +++ b/eth/protocols/eth/handshake.go
 @@ -68,6 +68,8 @@ func (p *Peer) readStatus(networkID uint64, status *StatusPacket, genesis common
@@ -263,7 +263,7 @@ index 359e4e36b..77bb5f437 100644
  		return fmt.Errorf("%w: %d (!= %d)", errNetworkIDMismatch, status.NetworkID, networkID)
  	}
 diff --git a/eth/protocols/eth/peer.go b/eth/protocols/eth/peer.go
-index 652d5bd36..31e74bf7d 100644
+index 652d5bd..31e74bf 100644
 --- a/eth/protocols/eth/peer.go
 +++ b/eth/protocols/eth/peer.go
 @@ -69,6 +69,11 @@ type Peer struct {
@@ -294,7 +294,7 @@ index 652d5bd36..31e74bf7d 100644
  // This will be nil for peers below protocol version eth/69.
  func (p *Peer) BlockRange() *BlockRangeUpdatePacket {
 diff --git a/p2p/config.go b/p2p/config.go
-index ee48e0bbe..27bb9812d 100644
+index ee48e0b..27bb981 100644
 --- a/p2p/config.go
 +++ b/p2p/config.go
 @@ -20,6 +20,7 @@ import (
@@ -319,7 +319,7 @@ index ee48e0bbe..27bb9812d 100644
  	// Disabling is useful for protocol debugging (manual topology).
  	NoDiscovery bool
 diff --git a/p2p/dial.go b/p2p/dial.go
-index c9a6560ba..6782bc663 100644
+index c9a6560..6782bc6 100644
 --- a/p2p/dial.go
 +++ b/p2p/dial.go
 @@ -137,21 +137,25 @@ type dialScheduler struct {
@@ -367,7 +367,7 @@ index c9a6560ba..6782bc663 100644
  	go func() {
  		task.run(d)
 diff --git a/p2p/peer.go b/p2p/peer.go
-index d2c18c90d..e7add3eb2 100644
+index d2c18c9..e7add3e 100644
 --- a/p2p/peer.go
 +++ b/p2p/peer.go
 @@ -164,6 +164,14 @@ func (p *Peer) Caps() []Cap {
@@ -386,7 +386,7 @@ index d2c18c90d..e7add3eb2 100644
  // enumerated versions of a specific protocol, meaning that at least one of the
  // versions is supported by both this node and the peer p.
 diff --git a/p2p/server.go b/p2p/server.go
-index 3bdb50213..b591ddfbe 100644
+index 3bdb502..b591ddf 100644
 --- a/p2p/server.go
 +++ b/p2p/server.go
 @@ -147,13 +147,16 @@ type conn struct {
@@ -427,7 +427,7 @@ index 3bdb50213..b591ddfbe 100644
  	if err != nil {
  		clog.Trace("Rejected peer", "err", err)
 diff --git a/p2p/transport.go b/p2p/transport.go
-index 1d4541ff8..880a1461c 100644
+index 1d4541f..880a146 100644
 --- a/p2p/transport.go
 +++ b/p2p/transport.go
 @@ -169,7 +169,7 @@ func (t *rlpxTransport) doProtoHandshake(our *devp2pProtocolHandshake) (transpor
