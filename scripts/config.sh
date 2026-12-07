@@ -8,7 +8,7 @@ UPSTREAM_REF="${UPSTREAM_REF:-master}"
 
 # The github.com/ethpandaops/xatu/v2 module version to pull in for the observer
 # overlay.
-XATU_VERSION="${XATU_VERSION:-v2.0.4-0.20261207024930-131f73e29e7e}"
+XATU_VERSION="${XATU_VERSION:-v2.1.0}"
 
 # Repo root (one level up from scripts/).
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
