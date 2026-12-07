@@ -82,7 +82,6 @@ jobs:
           push: true
           build-args: |
             UPSTREAM_REF=${{ steps.meta.outputs.geth_ref }}
-            XATU_VERSION=latest
           tags: ${{ steps.meta.outputs.tags }}
 
   # Master canary: rebuilds against upstream master so the bleeding-edge image
@@ -125,5 +124,4 @@ jobs:
           push: true
           build-args: |
             UPSTREAM_REF=master
-            XATU_VERSION=latest
           tags: ${{ steps.meta.outputs.tags }}

@@ -12,7 +12,7 @@ COPY . .
 
 # Build args select what upstream ref to track and which xatu version to pull.
 ARG UPSTREAM_REF=master
-ARG XATU_VERSION=latest
+ARG XATU_VERSION
 ENV UPSTREAM_REF=${UPSTREAM_REF}
 ENV XATU_VERSION=${XATU_VERSION}
 
