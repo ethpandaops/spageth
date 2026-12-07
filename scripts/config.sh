@@ -6,8 +6,9 @@ set -euo pipefail
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/ethereum/go-ethereum.git}"
 UPSTREAM_REF="${UPSTREAM_REF:-master}"
 
-# The xatu module version to pull in for the observer overlay.
-XATU_VERSION="${XATU_VERSION:-latest}"
+# The github.com/ethpandaops/xatu/v2 module version to pull in for the observer
+# overlay.
+XATU_VERSION="${XATU_VERSION:-v2.1.0}"
 
 # Repo root (one level up from scripts/).
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

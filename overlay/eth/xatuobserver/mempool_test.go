@@ -10,7 +10,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 
-	xatuproto "github.com/ethpandaops/xatu/pkg/proto/xatu"
+	xatuproto "github.com/ethpandaops/xatu/v2/pkg/proto/xatu"
 )
 
 func TestFirstSeenCacheDedup(t *testing.T) {

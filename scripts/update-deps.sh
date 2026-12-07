@@ -22,14 +22,14 @@ go mod edit -go=1.26.2 -toolchain=go1.26.9
 # version. Used for local development and CI against an unreleased xatu.
 if [ -n "${XATU_REPLACE:-}" ]; then
   log "Replacing xatu module with local checkout at $XATU_REPLACE"
-  go mod edit -replace "github.com/ethpandaops/xatu=$XATU_REPLACE"
+  go mod edit -replace "github.com/ethpandaops/xatu/v2=$XATU_REPLACE"
   # A require entry is still needed for the replace to take effect.
-  go mod edit -require "github.com/ethpandaops/xatu@v0.0.0-00010101000000-000000000000"
+  go mod edit -require "github.com/ethpandaops/xatu/v2@v2.0.0-00010101000000-000000000000"
 else
   # Pull the xatu module. Add packages explicitly so go records them even
   # though they are only referenced from overlay files.
-  go get "github.com/ethpandaops/xatu@${XATU_VERSION}"
-  go get "github.com/ethpandaops/xatu/pkg/output/xatu@${XATU_VERSION}"
+  go get "github.com/ethpandaops/xatu/v2@${XATU_VERSION}"
+  go get "github.com/ethpandaops/xatu/v2/pkg/output/xatu@${XATU_VERSION}"
 fi
 
 go mod tidy

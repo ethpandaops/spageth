@@ -20,10 +20,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/ethpandaops/xatu/pkg/output/xatu"
-	"github.com/ethpandaops/xatu/pkg/processor"
-	"github.com/ethpandaops/xatu/pkg/proto/noderecord"
-	xatuproto "github.com/ethpandaops/xatu/pkg/proto/xatu"
+	"github.com/ethpandaops/xatu/v2/pkg/output/xatu"
+	"github.com/ethpandaops/xatu/v2/pkg/processor"
+	"github.com/ethpandaops/xatu/v2/pkg/proto/noderecord"
+	xatuproto "github.com/ethpandaops/xatu/v2/pkg/proto/xatu"
 
 	"github.com/ethereum/go-ethereum/core/types"
 	ethproto "github.com/ethereum/go-ethereum/eth/protocols/eth"

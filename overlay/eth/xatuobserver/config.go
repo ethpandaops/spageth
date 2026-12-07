@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ethpandaops/xatu/pkg/output/xatu"
+	"github.com/ethpandaops/xatu/v2/pkg/output/xatu"
 )
 
 var (
