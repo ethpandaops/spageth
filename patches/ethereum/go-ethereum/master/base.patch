@@ -166,7 +166,7 @@ index 36c970e..9ffbe4c 100644
  			return
  		}
 diff --git a/eth/ethconfig/config.go b/eth/ethconfig/config.go
-index 27ea418..a24fc10 100644
+index 89202fd..6387ba2 100644
 --- a/eth/ethconfig/config.go
 +++ b/eth/ethconfig/config.go
 @@ -182,6 +182,21 @@ type Config struct {
