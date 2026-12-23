@@ -37,7 +37,7 @@ records the rest of the xatu pipeline already understands.
 
 We deliberately did **not** hand-roll a devp2p stack (that's what mimicry does,
 and maintaining the accept side by hand is painful). We also deliberately did
-**not** carry a giant fork. spageth is ~390 lines of patch across 12 upstream
+**not** carry a giant fork. spageth is ~200 changed lines across 16 upstream
 files plus a small overlay package. Everything else is upstream geth, tracked
 daily.
 
@@ -46,7 +46,7 @@ daily.
 Two pieces, kept strictly separate so upstream rebases stay cheap:
 
 1. **The patch** (`patches/ethereum/go-ethereum/<ref>/base.patch`) — additive
-   edits to 12 upstream files:
+   edits to 16 upstream files:
    - Capture the peer's raw `Status` packet in `readStatus` **before** validation,
      so we record peers on other networks/forks too.
    - A `peerObserver` hook on the eth handler, fired once per handshake before
@@ -56,6 +56,9 @@ Two pieces, kept strictly separate so upstream rebases stay cheap:
      lost for inbound peers).
    - Make peer churn and the dial-history window configurable (see flags below).
    - A one-line config field + CLI flag to switch the observer on.
+   - From v1.17.12, geth answers `engine_newPayload` before it writes the block. Log
+     slow blocks (`--debug.logslowblock`) after that write, so `commit_ms` and
+     `total_ms` still include it, without holding up the answer.
 
 2. **The overlay** (`overlay/`) — new files that never conflict on rebase:
    - `eth/xatuobserver/` + `eth/backend_xatu.go` — the node-records observer and

@@ -36,3 +36,9 @@ jobs:
           ./go-ethereum/build/bin/geth version
           ./go-ethereum/build/bin/geth --help | grep -q -- '--xatu.config'
           ./go-ethereum/build/bin/geth --help | grep -q -- '--churn.drop.min'
+
+      - name: Check that slow block logs time the block write
+        run: |
+          timeout 10 ./go-ethereum/build/bin/geth --dev --dev.period 1 --debug.logslowblock 0 > slow-blocks.log 2>&1 || true
+          grep -q '"commit_ms":' slow-blocks.log
+          ! grep -E '"commit_ms":0[,}]' slow-blocks.log

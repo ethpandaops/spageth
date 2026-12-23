@@ -80,6 +80,95 @@ index f20a51e..8cb6b95 100644
  	// VM tracing config.
  	if ctx.IsSet(VMTraceFlag.Name) {
  		if name := ctx.String(VMTraceFlag.Name); name != "" {
+diff --git a/core/blockchain.go b/core/blockchain.go
+index 0d5001c..327784a 100644
+--- a/core/blockchain.go
++++ b/core/blockchain.go
+@@ -1948,6 +1948,7 @@ type insertResult struct {
+ 	index   int                // Current block index, or len(chain) when the iterator is exhausted.
+ 	witness *stateless.Witness // Execution witness, if generated.
+ 	write   blockWrite         // Non-nil if the caller must complete the write by itself.
++	logSlow func()             // Logs the block once the write has set its commit times.
+ }
+ 
+ // insertChain imports a contiguous chain with chainmu held.
+@@ -2133,8 +2134,10 @@ func (bc *BlockChain) insertChain(ctx context.Context, chain types.Blocks, opts
+ 
+ 		// Log slow block only if a single block is inserted (usually after the
+ 		// initial sync) to not overwhelm the users.
+-		if len(chain) == 1 {
+-			res.stats.logSlow(block, bc.slowBlockThreshold)
++		execStats := res.stats
++		logSlow := func() { execStats.logSlow(block, bc.slowBlockThreshold) }
++		if len(chain) == 1 && res.write == nil {
++			logSlow()
+ 		}
+ 
+ 		// Report the import stats before returning the various results
+@@ -2155,6 +2158,7 @@ func (bc *BlockChain) insertChain(ctx context.Context, chain types.Blocks, opts
+ 			index:   it.index,
+ 			witness: res.witness,
+ 			write:   res.write,
++			logSlow: logSlow,
+ 		}
+ 		if !opts.setHead {
+ 			return result, nil
+@@ -2504,12 +2508,16 @@ func (bc *BlockChain) ProcessBlock(ctx context.Context, parentRoot common.Hash,
+ 		receipts := res.Receipts
+ 
+ 		write = func() error {
+-			var commit CommitStats
+-			defer commit.reportMetrics()
++			defer stats.Commit.reportMetrics()
+ 
+-			if err := bc.writeBlockWithState(block, receipts, statedb, &commit); err != nil {
++			writeStart := time.Now()
++			if err := bc.writeBlockWithState(block, receipts, statedb, &stats.Commit); err != nil {
+ 				return err
+ 			}
++			// Total time covers the write, as it does when the write isn't deferred.
++			stats.TotalTime += time.Since(writeStart)
++			stats.MgasPerSecond = float64(res.GasUsed) * 1000 / float64(stats.TotalTime)
++
+ 			// Hash-based trie GC can flush and reset gcproc during the write.
+ 			bc.gcproc += proctime
+ 			return nil
+diff --git a/core/blockchain_writer.go b/core/blockchain_writer.go
+index 10577c8..13c20e6 100644
+--- a/core/blockchain_writer.go
++++ b/core/blockchain_writer.go
+@@ -93,21 +93,27 @@ func (bc *BlockChain) InsertBlockWithoutSetHeadDeferred(ctx context.Context, blo
+ 	pending := newPendingBlockWrite(block)
+ 	bc.pendingWrite.Store(pending)
+ 	handedOver = true
+-	go bc.finishBlockWrite(result.write, pending)
++	go func() {
++		// Log after the write is released, so that nothing waits for it.
++		if bc.finishBlockWrite(result.write, pending) {
++			result.logSlow()
++		}
++	}()
+ 	return nil
+ }
+ 
+-// finishBlockWrite owns the chain mutex until the block and its state are written.
+-func (bc *BlockChain) finishBlockWrite(write blockWrite, pending *pendingBlockWrite) {
++// finishBlockWrite owns the chain mutex until the block and its state are written, and reports whether they were.
++func (bc *BlockChain) finishBlockWrite(write blockWrite, pending *pendingBlockWrite) bool {
+ 	defer bc.chainmu.Unlock()
+ 	defer close(pending.done)
+ 
+ 	if err := write(); err != nil {
+ 		pending.err = fmt.Errorf("%w for %s: %w", ErrDeferredBlockWrite, pending.hash, err)
+ 		log.Error("Failed to write validated block", "number", pending.number, "hash", pending.hash, "err", err)
+-		return
++		return false
+ 	}
+ 	bc.pendingWrite.Store(nil)
++	return true
+ }
+ 
+ // WaitBlockWrite returns the result of the pending write for hash, or nil if
 diff --git a/eth/backend.go b/eth/backend.go
 index 4768888..fb89457 100644
 --- a/eth/backend.go
