@@ -15,10 +15,10 @@ index 63a3426..f0e4bbc 100644
  		utils.VMTraceJsonConfigFlag,
  		utils.VMWitnessStatsFlag,
 diff --git a/cmd/utils/flags.go b/cmd/utils/flags.go
-index bb674b2..3c9c9a9 100644
+index f20a51e..8cb6b95 100644
 --- a/cmd/utils/flags.go
 +++ b/cmd/utils/flags.go
-@@ -626,6 +626,31 @@ var (
+@@ -627,6 +627,31 @@ var (
  		Usage:    "Record information useful for VM and contract debugging",
  		Category: flags.VMCategory,
  	}
@@ -50,7 +50,7 @@ index bb674b2..3c9c9a9 100644
  	VMTraceFlag = &cli.StringFlag{
  		Name:     "vmtrace",
  		Usage:    "Name of tracer which should record internal VM operations (costly)",
-@@ -1526,6 +1551,9 @@ func SetP2PConfig(ctx *cli.Context, cfg *p2p.Config) {
+@@ -1527,6 +1552,9 @@ func SetP2PConfig(ctx *cli.Context, cfg *p2p.Config) {
  	if ctx.IsSet(QUICMaxBrowsersFlag.Name) {
  		cfg.MaxBrowserPeers = ctx.Int(QUICMaxBrowsersFlag.Name)
  	}
@@ -60,7 +60,7 @@ index bb674b2..3c9c9a9 100644
  	if ctx.IsSet(NoDiscoverFlag.Name) {
  		cfg.NoDiscovery = ctx.Bool(NoDiscoverFlag.Name)
  	}
-@@ -2141,6 +2169,19 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
+@@ -2142,6 +2170,19 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
  		Fatalf("Failed to set KZG library implementation to %s: %v", ctx.String(CryptoKZGFlag.Name), err)
  	}
  
@@ -81,7 +81,7 @@ index bb674b2..3c9c9a9 100644
  	if ctx.IsSet(VMTraceFlag.Name) {
  		if name := ctx.String(VMTraceFlag.Name); name != "" {
 diff --git a/eth/backend.go b/eth/backend.go
-index a38ecdf..710c9dc 100644
+index 4768888..fb89457 100644
 --- a/eth/backend.go
 +++ b/eth/backend.go
 @@ -363,7 +363,12 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
@@ -99,12 +99,12 @@ index a38ecdf..710c9dc 100644
  	eth.miner = miner.New(eth, config.Miner, eth.engine)
  	eth.miner.SetExtra(makeExtraData(config.Miner.ExtraData))
 diff --git a/eth/dropper.go b/eth/dropper.go
-index 36c970e..9ffbe4c 100644
+index 7909a40..815fc61 100644
 --- a/eth/dropper.go
 +++ b/eth/dropper.go
-@@ -103,6 +103,10 @@ type dropper struct {
+@@ -115,6 +115,10 @@ type dropper struct {
  	syncingFunc     getSyncingFunc
- 	peerStatsFunc   getPeerStatsFunc // optional: inclusion stats for protection
+ 	peerStatsFunc   getPeerStatsFunc // optional: peer quality stats for protection
  
 +	dropIntervalMin time.Duration // minimum time between peer drop events
 +	dropIntervalMax time.Duration // maximum time between peer drop events
@@ -113,7 +113,7 @@ index 36c970e..9ffbe4c 100644
  	// peerDropTimer introduces churn if we are close to limit capacity.
  	// We handle Dialed and Inbound connections separately
  	peerDropTimer *time.Timer
-@@ -118,15 +122,29 @@ type getPeersFunc func() []*p2p.Peer
+@@ -130,15 +134,29 @@ type getPeersFunc func() []*p2p.Peer
  // Returns true while syncing, false when synced.
  type getSyncingFunc func() bool
  
@@ -147,7 +147,7 @@ index 36c970e..9ffbe4c 100644
  	}
  	return cm
  }
-@@ -173,7 +191,7 @@ func (cm *dropper) dropRandomPeer() bool {
+@@ -185,7 +203,7 @@ func (cm *dropper) dropRandomPeer() bool {
  
  	selectDoNotDrop := func(p *p2p.Peer) bool {
  		return p.Trusted() || p.StaticDialed() ||
@@ -156,7 +156,7 @@ index 36c970e..9ffbe4c 100644
  			(p.DynDialed() && cm.maxDialPeers-numDialed > peerDropThreshold) ||
  			(p.Inbound() && cm.maxInboundPeers-numInbound > peerDropThreshold) ||
  			protected[p]
-@@ -278,7 +296,7 @@ func (cm *dropper) loop() {
+@@ -290,7 +308,7 @@ func (cm *dropper) loop() {
  			if !cm.syncingFunc() {
  				cm.dropRandomPeer()
  			}
@@ -192,10 +192,10 @@ index 89202fd..6387ba2 100644
  	VMTrace           string
  	VMTraceJsonConfig string
 diff --git a/eth/handler.go b/eth/handler.go
-index d43f1b9..898fd45 100644
+index 01cfef4..ae8a7c8 100644
 --- a/eth/handler.go
 +++ b/eth/handler.go
-@@ -183,6 +183,14 @@ type handler struct {
+@@ -185,6 +185,14 @@ type handler struct {
  
  	requiredBlocks map[uint64]common.Hash
  
@@ -210,7 +210,7 @@ index d43f1b9..898fd45 100644
  	// channels for fetcher, syncer, txsyncLoop
  	quitSync chan struct{}
  
-@@ -329,8 +337,14 @@ func (h *handler) runEthPeer(peer *eth.Peer, handler eth.Handler) error {
+@@ -332,8 +340,14 @@ func (h *handler) runEthPeer(peer *eth.Peer, handler eth.Handler) error {
  	// Execute the Ethereum handshake
  	if err := peer.Handshake(h.networkID, h.chain, h.blockRange.currentRange()); err != nil {
  		peer.Log().Debug("Ethereum handshake failed", "err", err)
@@ -386,7 +386,7 @@ index d2c18c9..e7add3e 100644
  // enumerated versions of a specific protocol, meaning that at least one of the
  // versions is supported by both this node and the peer p.
 diff --git a/p2p/server.go b/p2p/server.go
-index 3bdb502..b591ddf 100644
+index bac46d7..70d399a 100644
 --- a/p2p/server.go
 +++ b/p2p/server.go
 @@ -147,13 +147,16 @@ type conn struct {
@@ -418,7 +418,7 @@ index 3bdb502..b591ddf 100644
  	}
  	if srv.discv4 != nil {
  		config.resolver = srv.discv4
-@@ -1063,6 +1068,7 @@ func (srv *Server) setupConn(c *conn, dialDest *enode.Node) error {
+@@ -1080,6 +1085,7 @@ func (srv *Server) setupConn(c *conn, dialDest *enode.Node) error {
  		return DiscUnexpectedIdentity
  	}
  	c.caps, c.name = theirHello.Caps, theirHello.Name
