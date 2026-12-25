@@ -1,8 +1,8 @@
 diff --git a/cmd/geth/main.go b/cmd/geth/main.go
-index 63a3426..f0e4bbc 100644
+index a654a9e..33a1bf8 100644
 --- a/cmd/geth/main.go
 +++ b/cmd/geth/main.go
-@@ -131,6 +131,11 @@ var (
+@@ -129,6 +129,11 @@ var (
  		utils.DeveloperGasLimitFlag,
  		utils.DeveloperPeriodFlag,
  		utils.VMEnableDebugFlag,
@@ -15,10 +15,10 @@ index 63a3426..f0e4bbc 100644
  		utils.VMTraceJsonConfigFlag,
  		utils.VMWitnessStatsFlag,
 diff --git a/cmd/utils/flags.go b/cmd/utils/flags.go
-index f20a51e..8cb6b95 100644
+index 3def642..b1b4943 100644
 --- a/cmd/utils/flags.go
 +++ b/cmd/utils/flags.go
-@@ -627,6 +627,31 @@ var (
+@@ -617,6 +617,31 @@ var (
  		Usage:    "Record information useful for VM and contract debugging",
  		Category: flags.VMCategory,
  	}
@@ -50,7 +50,7 @@ index f20a51e..8cb6b95 100644
  	VMTraceFlag = &cli.StringFlag{
  		Name:     "vmtrace",
  		Usage:    "Name of tracer which should record internal VM operations (costly)",
-@@ -1527,6 +1552,9 @@ func SetP2PConfig(ctx *cli.Context, cfg *p2p.Config) {
+@@ -1517,6 +1542,9 @@ func SetP2PConfig(ctx *cli.Context, cfg *p2p.Config) {
  	if ctx.IsSet(QUICMaxBrowsersFlag.Name) {
  		cfg.MaxBrowserPeers = ctx.Int(QUICMaxBrowsersFlag.Name)
  	}
@@ -60,7 +60,7 @@ index f20a51e..8cb6b95 100644
  	if ctx.IsSet(NoDiscoverFlag.Name) {
  		cfg.NoDiscovery = ctx.Bool(NoDiscoverFlag.Name)
  	}
-@@ -2142,6 +2170,19 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
+@@ -2132,6 +2160,19 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
  		Fatalf("Failed to set KZG library implementation to %s: %v", ctx.String(CryptoKZGFlag.Name), err)
  	}
  
@@ -170,10 +170,10 @@ index 10577c8..13c20e6 100644
  
  // WaitBlockWrite returns the result of the pending write for hash, or nil if
 diff --git a/eth/backend.go b/eth/backend.go
-index 4768888..fb89457 100644
+index e009a1b..42a40fa 100644
 --- a/eth/backend.go
 +++ b/eth/backend.go
-@@ -363,7 +363,12 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
+@@ -357,7 +357,12 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
  		return nil, err
  	}
  
@@ -255,7 +255,7 @@ index 7909a40..815fc61 100644
  			return
  		}
 diff --git a/eth/ethconfig/config.go b/eth/ethconfig/config.go
-index 89202fd..6387ba2 100644
+index b2ee535..b4a05f6 100644
 --- a/eth/ethconfig/config.go
 +++ b/eth/ethconfig/config.go
 @@ -182,6 +182,21 @@ type Config struct {
